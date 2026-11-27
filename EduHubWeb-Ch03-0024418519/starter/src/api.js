@@ -31,8 +31,6 @@ async function request(path, { method = "GET", body, signal } = {}) {
   } catch (error) {
     // 2. fetch ném lỗi (mất mạng, tắt mock API): nếu error.name === 'AbortError' thì ném lại nguyên trạng,
     //    ngược lại ném new ApiError(0, 'Không kết nối được máy chủ…').
-    // 2. fetch ném lỗi (mất mạng, tắt mock API): nếu error.name === 'AbortError' thì ném lại nguyên trạng,
-    //    ngược lại ném new ApiError(0, 'Không kết nối được máy chủ…').
     // Request bị huỷ bằng AbortController: ném lại nguyên trạng để nơi gọi bỏ qua
     if (error.name === "AbortError") throw error;
     // fetch chỉ ném lỗi khi không tới được server (tắt mock API, mất mạng, bị chặn CORS)
@@ -63,8 +61,25 @@ async function request(path, { method = "GET", body, signal } = {}) {
 
 /** Bỏ các tham số rỗng để URL gọn: { q: '', clubId: 'x' } → "?clubId=x" */
 function toQueryString(params) {
-  // TODO(ch3-T2): dùng URLSearchParams, bỏ giá trị undefined/null/'' ; không có tham số nào thì trả ''
-  return "";
+  // TODO(ch3-T2): dùng URLSearchParams,
+  // bỏ giá trị undefined/null/'' ;
+  // không có tham số nào thì trả ''
+  //return "";
+
+  //Bước 1 – Tạo URLSearchParams
+  const search = new URLSearchParams();
+  //Bước 2 – Duyệt đối tượng
+  for (const [key, value] of Object.entries(params)) {
+    //Bước 3 – Loại bỏ giá trị rỗng
+    if (value !== undefined && value !== null && value !== "") {
+      search.set(key, value);
+    }
+  }
+
+  //Bước 4 – Chuyển thành chuỗi
+  const text = search.toString();
+  //Bước 5 – Trả kết quả
+  return text ? `?${text}` : "";
 }
 
 /** GET /api/events → { items, totalCount, page, pageSize } */
