@@ -53,10 +53,12 @@ async function request(path, { method = "GET", body, signal } = {}) {
     );
   }
   // 4. Thành công: trả response.json() (204 thì trả null).
-  throw new ApiError(
-    0,
-    `TODO(ch3-T2): chưa cài request() — ${method} ${API_URL}${path}`,
-  );
+  // throw new ApiError(
+  //   0,
+  //   `TODO(ch3-T2): chưa cài request() — ${method} ${API_URL}${path}`,
+  // );
+  // 204 No Content: không có thân để đọc
+  return response.status === 204 ? null : response.json();
 }
 
 /** Bỏ các tham số rỗng để URL gọn: { q: '', clubId: 'x' } → "?clubId=x" */
