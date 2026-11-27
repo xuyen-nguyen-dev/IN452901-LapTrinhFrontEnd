@@ -43,6 +43,15 @@ async function request(path, { method = "GET", body, signal } = {}) {
   }
   // 3. !response.ok: đọc JSON ProblemDetails { title, detail, errors } rồi ném
   //    new ApiError(response.status, detail ?? title, errors).
+  if (!response.ok) {
+    // Server trả lỗi dạng ProblemDetails: { title, status, detail, errors }
+    const problem = await response.json().catch(() => ({}));
+    throw new ApiError(
+      response.status,
+      problem.detail ?? problem.title ?? `Lỗi ${response.status}`,
+      problem.errors,
+    );
+  }
   // 4. Thành công: trả response.json() (204 thì trả null).
   throw new ApiError(
     0,
