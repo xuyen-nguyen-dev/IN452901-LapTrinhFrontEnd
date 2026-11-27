@@ -28,9 +28,19 @@ async function request(path, { method = "GET", body, signal } = {}) {
       headers: body ? { "Content-Type": "application/json" } : undefined,
       body: body ? JSON.stringify(body) : undefined,
     });
-  } catch (error) {}
-  // 2. fetch ném lỗi (mất mạng, tắt mock API): nếu error.name === 'AbortError' thì ném lại nguyên trạng,
-  //    ngược lại ném new ApiError(0, 'Không kết nối được máy chủ…').
+  } catch (error) {
+    // 2. fetch ném lỗi (mất mạng, tắt mock API): nếu error.name === 'AbortError' thì ném lại nguyên trạng,
+    //    ngược lại ném new ApiError(0, 'Không kết nối được máy chủ…').
+    // 2. fetch ném lỗi (mất mạng, tắt mock API): nếu error.name === 'AbortError' thì ném lại nguyên trạng,
+    //    ngược lại ném new ApiError(0, 'Không kết nối được máy chủ…').
+    // Request bị huỷ bằng AbortController: ném lại nguyên trạng để nơi gọi bỏ qua
+    if (error.name === "AbortError") throw error;
+    // fetch chỉ ném lỗi khi không tới được server (tắt mock API, mất mạng, bị chặn CORS)
+    throw new ApiError(
+      0,
+      "Không kết nối được máy chủ. Kiểm tra mock API đã chạy (npm run api) chưa.",
+    );
+  }
   // 3. !response.ok: đọc JSON ProblemDetails { title, detail, errors } rồi ném
   //    new ApiError(response.status, detail ?? title, errors).
   // 4. Thành công: trả response.json() (204 thì trả null).
