@@ -49,12 +49,45 @@ export function createEventMeta(event, clubName) {
 
 export function createTime(iso) {
   // TODO(ch3-T3): <time datetime="{iso}">{formatDateTime(iso)}</time>
-  return el("time", { text: iso, attrs: { datetime: iso } });
+  //return el("time", { text: iso, attrs: { datetime: iso } });
+  return el("time", { text: formatDateTime(iso), attrs: { datetime: iso } });
 }
 
 /** Một card sự kiện — cùng cấu trúc HTML với card tĩnh ở Ch02 để dùng lại CSS */
 export function createEventCard(event, clubName) {
   // TODO(ch3-T3): dựng card giống card tĩnh trong events.html của Ch02:
+
+  //Tạo ảnh sự kiện
+  const image = el("img", {
+    className: "card__media",
+    attrs: {
+      src: getClubImage(event.clubId),
+      alt: `Biểu tượng ${clubName}`,
+      width: "640",
+      height: "360",
+      loading: "lazy",
+    },
+  });
+  // Tạo tiêu đề và đường dẫn chi tiết
+  // Tạo đường dẫn đến trang chi tiết.
+  const detailUrl = `event-detail.html?${new URLSearchParams({ id: event.id })}`;
+  // Tạo thẻ tiêu đề có liên kết.
+  const title = el("h3", { className: "card__title" }, [
+    el("a", { text: event.name, attrs: { href: detailUrl } }),
+  ]);
+  // Tạo thời gian và địa điểm
+  const info = el("p", { className: "event-card__info" }, [
+    createTime(event.startTime),
+    ` · ${event.location}`,
+  ]);
+  // Tạo phần thân card
+  const body = el("div", { className: "card__body" }, [
+    createEventMeta(event, clubName),
+    title,
+    info,
+    el("p", { className: "card__text", text: event.description }),
+    el("p", { className: "event-card__seats", text: formatSeats(event) }),
+  ]);
   // <article class="card event-card">
   //   <img class="card__media" src={getClubImage(event.clubId)} alt="Biểu tượng {clubName}" width="640" height="360" loading="lazy">
   //   <div class="card__body">
@@ -66,9 +99,10 @@ export function createEventCard(event, clubName) {
   //   </div>
   // </article>
   // Chỉ dùng el()/textContent/setAttribute — KHÔNG dùng innerHTML với dữ liệu từ server.
-  return el("article", { className: "card event-card" }, [
-    el("div", { className: "card__body", text: `TODO(ch3-T3): ${event.name}` }),
-  ]);
+  // return el("article", { className: "card event-card" }, [
+  //   el("div", { className: "card__body", text: `TODO(ch3-T3): ${event.name}` }),
+  // ]);
+  return el("article", { className: "card event-card" }, [image, body]);
 }
 
 /**
