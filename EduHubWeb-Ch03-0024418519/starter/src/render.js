@@ -22,6 +22,11 @@ export function createSeatBadge(event) {
   //   'full'        → <span class="badge badge--full">Hết chỗ</span>
   //   'almost-full' → <span class="badge badge--hot">Sắp hết chỗ</span>
   //   'available'   → null
+  const status = getSeatStatus(event);
+  if (status === "full")
+    return el("span", { className: "badge badge--full", text: "Hết chỗ" });
+  if (status === "almost-full")
+    return el("span", { className: "badge badge--hot", text: "Sắp hết chỗ" });
   return null;
 }
 
