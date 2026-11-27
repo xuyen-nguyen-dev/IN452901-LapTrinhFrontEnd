@@ -33,7 +33,18 @@ export function createSeatBadge(event) {
 /** Dòng "CLB Tin học [Sắp hết chỗ]" dùng chung cho card và trang chi tiết */
 export function createEventMeta(event, clubName) {
   // TODO(ch3-T3): <p class="card__meta"><span class="tag">{clubName}</span> {badge nếu có}</p>
-  return el("p", { className: "card__meta", text: clubName });
+
+  //Đầu tiên tạo badge:
+  const badge = createSeatBadge(event);
+  //Tiếp theo tạo mảng chứa phần tử con:
+  const children = [el("span", { className: "tag", text: clubName })];
+  //Mảng children lúc này chứa nhãn tên CLB.
+  //Nếu badge tồn tại, thêm badge vào mảng:
+  // Giữ khoảng trắng giữa hai nhãn giống HTML ở Ch02
+  //Dấu ' ' là khoảng trắng, giúp hai nhãn không dính vào nhau.
+  if (badge) children.push(" ", badge);
+  //Cuối cùng tạo thẻ p:
+  return el("p", { className: "card__meta" }, children);
 }
 
 export function createTime(iso) {
