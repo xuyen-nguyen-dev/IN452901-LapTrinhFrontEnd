@@ -112,7 +112,12 @@ export function createEventCard(event, clubName) {
 export function renderEventList(container, events, clubNames) {
   // TODO(ch3-T3): map mỗi event thành createEventCard(event, tên CLB lấy từ clubNames (Map id → tên)),
   // rồi container.replaceChildren(...cards)
-  container.textContent = `TODO(ch3-T3): vẽ ${events.length} sự kiện`;
+  const cards = events.map((event) =>
+    createEventCard(event, clubNames.get(event.clubId) ?? "CLB"),
+  );
+  //container.textContent = `TODO(ch3-T3): vẽ ${events.length} sự kiện`;
+  // Đưa các card vào trang
+  container.replaceChildren(...cards);
 }
 
 /**
